@@ -1,0 +1,2099 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/sametexe001/sametlibs/refs/heads/main/Scoot/Library.lua"))()
+
+local Window = Library:Window({
+    Logo = "77218680285262",
+    FadeTime = 0.3,
+})
+
+local Watermark = Library:Watermark("RAPER - HVH Hub")
+local KeybindList = Library:KeybindList()
+
+-- ==================== SERVICES ====================
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MainEvent = ReplicatedStorage:WaitForChild("MainEvent")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+local TeleportService = game:GetService("TeleportService")
+local Lighting = game:GetService("Lighting")
+local Debris = game:GetService("Debris")
+
+-- ==================== PING FIX ====================
+local function ResetNetworkSettings()
+    pcall(function()
+        settings().Network.IncomingReplicationLag = 0
+        settings().Network.OutgoingReplicationLag = 0
+    end)
+end
+
+task.spawn(function()
+    while task.wait(15) do
+        pcall(function()
+            if not LagSwitchEnabled then
+                settings().Network.IncomingReplicationLag = 0
+                settings().Network.OutgoingReplicationLag = 0
+            else
+                settings().Network.IncomingReplicationLag = LagStrength
+                settings().Network.OutgoingReplicationLag = LagStrength
+            end
+        end)
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    ResetNetworkSettings()
+end)
+
+task.spawn(function()
+    task.wait(1)
+    ResetNetworkSettings()
+end)
+
+-- ==================== VARIABLES ====================
+local CamlockEnabled = false
+local CamlockTarget = nil
+local CamlockKey = Enum.KeyCode.X
+local ForceHitEnabled = false
+local AutoShootEnabled = true
+local RapidFireEnabled = false
+local VisibleCheckEnabled = true
+local MaxDistance = 400
+local PredictionFactor = 0.17
+
+-- HVH Variables
+local AutoReloadEnabled = false
+local AutoWallEnabled = false
+local HitSounds = false
+local HitSoundVolume = 0.5
+local AntiAimEnabled = false
+local AntiAimType = "Jitter"
+local JitterAmount = 45
+local SpinSpeed = 8
+local AimSmoothness = 0
+local AimFOV = 0
+local SilentAimEnabled = false
+local SilentAimBone = "Head"
+local SilentAimFOV = 90
+local TriggerBotEnabled = false
+local TriggerBotDelay = 0.1
+local AutoPistolEnabled = false
+local AutoPistolDelay = 0.05
+
+-- Rage Mode Variables
+local RageModeEnabled = false
+local RageModeFOV = 180
+local RageModeSmoothness = 0
+local RageModeHitChance = 100
+local RageModeMinDamage = 100
+local RageModeAutoWall = false
+local RageModeMultiPoint = false
+local RageModePSilent = false
+local RageModeDT = false
+local RageModeDoubleTap = false
+local RageModeFakeLag = false
+local RageModeFakeLagAmount = 10
+local RageModeAutoPeek = false
+local RageModeAutoStop = false
+
+-- Visual Variables
+local ChamsEnabled = false
+local ChamsColor = Color3.fromRGB(154, 213, 222)
+local ChamsTransparency = 0
+local ChamsVisibleOnly = false
+local ChamsMaterial = "ForceField"
+local ChamsPlayers = true
+local ChamsGuns = false
+
+local TracersEnabled = false
+local TracersColor = Color3.fromRGB(154, 213, 222)
+local TracersFromGun = false
+
+local SkeletonEnabled = false
+local SkeletonColor = Color3.fromRGB(255, 255, 255)
+local SkeletonThickness = 1
+
+local GlowEnabled = false
+local GlowColor = Color3.fromRGB(255, 0, 0)
+local GlowTransparency = 0.5
+
+local BoxESPEnabled = false
+local BoxESPColor = Color3.fromRGB(255, 255, 255)
+local BoxESPThickness = 1
+local BoxESPTransparency = 0.5
+
+local NameESPEnabled = true
+local NameESPColor = Color3.fromRGB(255, 255, 255)
+local NameESPSize = 13
+
+local HealthESPEnabled = true
+local HealthESPColor = Color3.fromRGB(0, 255, 0)
+
+local DistanceESPEnabled = true
+local WeaponESPEnabled = true
+local AmmoESPEnabled = false
+local GunESPEnabled = false
+local GunESPColor = Color3.fromRGB(255, 200, 0)
+local ESPMaxDistance = 0
+
+local ItemESPEnabled = false
+local ItemESPGuns = true
+local ItemESPAmmo = true
+local ItemESPCash = true
+local ItemESPColor = Color3.fromRGB(0, 255, 255)
+
+local FOVValue = 90
+local CrosshairEnabled = false
+local CrosshairColor = Color3.fromRGB(255, 255, 255)
+local CrosshairSize = 20
+local CrosshairThickness = 2
+local CrosshairGap = 4
+local CrosshairDot = true
+
+local AmbientColor = Color3.fromRGB(255, 255, 255)
+local FogColor = Color3.fromRGB(255, 255, 255)
+local RemoveFog = false
+local FullBright = false
+local NoSky = false
+local NoShadows = false
+
+local InfiniteJumpEnabled = false
+local SpeedBoostEnabled = false
+local SpeedValue = 50
+local AntiLockEnabled = false
+local CFrameSpeedEnabled = false
+local CFrameSpeedValue = 0.5
+local CFrameFlyEnabled = false
+local FlySpeed = 100
+local AutoStompEnabled = false
+local CustomJumpPowerEnabled = false
+local JumpPowerValue = 50
+local CustomWalkSpeedEnabled = false
+local WalkSpeedValue = 50
+local AntiVoidEnabled = false
+local AntiVoidHeight = -40
+local TeleportKey = Enum.KeyCode.T
+
+local LagSwitchEnabled = false
+local LagStrength = 1.5
+local originalLag = settings().Network.IncomingReplicationLag
+
+local AutoRejoinEnabled = false
+local desyncEnabled = false
+local unwalkEnabled = false
+local FakePingEnabled = false
+local FakePingValue = 1800
+local AntiCheatEnabled = false
+
+-- ==================== GOD MODE ====================
+getgenv().godmodeEnabled = false
+getgenv().animId = "70883871260184"
+getgenv().gm_on = false
+local gm_root, gm_ghost, gm_hip, gm_track
+
+getgenv().gm_anim = function()
+    local char = LocalPlayer.Character
+    if not char then return false end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hum then return false end
+    local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+    local a = Instance.new("Animation")
+    a.AnimationId = "rbxassetid://" .. getgenv().animId
+    gm_track = animator:LoadAnimation(a)
+    gm_track.Priority = Enum.AnimationPriority.Core
+    gm_track:Play(0, 1, 0)
+    a:Destroy()
+    task.delay(0, function()
+        if gm_track then
+            gm_track.TimePosition = 0.7
+            task.delay(0.3, function()
+                if gm_track then
+                    gm_track:AdjustSpeed(math.huge)
+                end
+            end)
+        end
+    end)
+    return true
+end
+
+getgenv().gm_fake = function()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hum or hum.Health <= 0 then return end
+    gm_root = char:FindFirstChild("HumanoidRootPart")
+    if not gm_root then return end
+    gm_hip = hum.HipHeight
+    gm_ghost = gm_root:Clone()
+    gm_ghost.Name = "r"
+    gm_ghost.Parent = char
+    gm_ghost.CFrame = gm_root.CFrame
+    gm_ghost.Transparency = 1
+    gm_ghost.CanCollide = false
+    gm_ghost.Anchored = false
+    gm_ghost.CastShadow = false
+    gm_ghost.Massless = true
+    gm_root.Transparency = 1
+    gm_root.CanCollide = false
+    gm_root.CastShadow = false
+    char.PrimaryPart = gm_ghost
+end
+
+getgenv().gm_undo = function()
+    local char = LocalPlayer.Character
+    if not char or not gm_root or not gm_ghost then gm_root = nil return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if gm_ghost then gm_ghost:Destroy() gm_ghost = nil end
+    gm_root.Transparency = 1
+    gm_root.CanCollide = true
+    gm_root.CastShadow = true
+    char.PrimaryPart = gm_root
+    if hum then
+        hum.HipHeight = gm_hip or 0
+        hum:ChangeState(Enum.HumanoidStateType.Running)
+    end
+    gm_root = nil
+end
+
+getgenv().gm_start = function()
+    if getgenv().gm_on then return end
+    getgenv().gm_on = true
+    if not getgenv().gm_anim() then getgenv().gm_on = false return end
+    task.wait(0.1)
+    getgenv().gm_fake()
+end
+
+getgenv().gm_stop = function()
+    if not getgenv().gm_on then return end
+    getgenv().gm_on = false
+    if gm_track then pcall(function() gm_track:Stop() end) gm_track = nil end
+    getgenv().gm_undo()
+end
+
+-- ==================== VOID ====================
+local VoidEnabled = false
+local storedcf = nil
+
+local function ToggleVoid()
+    VoidEnabled = not VoidEnabled
+    getgenv()["666"] = VoidEnabled
+    Library:Notification(VoidEnabled and "Void ENABLED" or "Void DISABLED", "Press V to toggle", 3)
+end
+
+RunService.Heartbeat:Connect(function()
+    if getgenv()["666"] and LocalPlayer.Character then
+        local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            storedcf = hrp.CFrame
+            hrp.CFrame = CFrame.new((1e308^2)*(1/0), 0/0, -(1e308^2))
+            RunService.RenderStepped:Wait()
+            hrp.CFrame = storedcf
+        end
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(character)
+    if getgenv()["666"] and character then
+        local hrp = character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            storedcf = hrp.CFrame
+            hrp.CFrame = CFrame.new((1e308^2)*(1/0), 0/0, -(1e308^2))
+        end
+    end
+end)
+
+-- ==================== RAINBOW TRACER ====================
+local TracerBeam = nil
+local TargetHighlight = nil
+local TargetBillboard = nil
+
+local function CreatePremiumTracer()
+    if TracerBeam then TracerBeam:Destroy() end
+    TracerBeam = Instance.new("Beam")
+    TracerBeam.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 255)),
+        ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 255)),
+        ColorSequenceKeypoint.new(0.66, Color3.fromRGB(180, 0, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 100, 200))
+    })
+    TracerBeam.Transparency = NumberSequence.new(0.08, 0.65)
+    TracerBeam.Width0 = 0.38
+    TracerBeam.Width1 = 0.22
+    TracerBeam.CurveSize0 = 1.1
+    TracerBeam.CurveSize1 = 1.6
+    TracerBeam.LightEmission = 1
+    TracerBeam.Texture = "rbxassetid://7071779032"
+    TracerBeam.TextureSpeed = 4.5
+    TracerBeam.Parent = workspace.Terrain
+end
+
+local function CreateTargetVisuals(target)
+    if TargetHighlight then TargetHighlight:Destroy() end
+    if TargetBillboard then TargetBillboard:Destroy() end
+
+    TargetHighlight = Instance.new("Highlight")
+    TargetHighlight.Adornee = target.Character
+    TargetHighlight.FillColor = Color3.fromRGB(255, 0, 200)
+    TargetHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    TargetHighlight.FillTransparency = 0.35
+    TargetHighlight.OutlineTransparency = 0
+    TargetHighlight.Parent = game.CoreGui
+
+    task.spawn(function()
+        while TargetHighlight and CamlockTarget == target do
+            TargetHighlight.FillTransparency = 0.3 + math.sin(tick() * 8) * 0.2
+            task.wait(0.016)
+        end
+        if TargetHighlight then TargetHighlight:Destroy() end
+    end)
+
+    local char = target.Character
+    local head = char and char:FindFirstChild("Head")
+    if head then
+        TargetBillboard = Instance.new("BillboardGui")
+        TargetBillboard.Adornee = head
+        TargetBillboard.Size = UDim2.new(0, 260, 0, 80)
+        TargetBillboard.StudsOffset = Vector3.new(0, 5, 0)
+        TargetBillboard.AlwaysOnTop = true
+        TargetBillboard.Parent = game.CoreGui
+
+        local text = Instance.new("TextLabel")
+        text.BackgroundTransparency = 0.45
+        text.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+        text.TextStrokeTransparency = 0.6
+        text.TextColor3 = Color3.fromRGB(255, 120, 220)
+        text.Font = Enum.Font.GothamBold
+        text.TextSize = 15
+        text.Size = UDim2.new(1,0,1,0)
+        text.Parent = TargetBillboard
+
+        task.spawn(function()
+            while TargetBillboard and CamlockTarget == target do
+                local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                local dist = myRoot and head and (head.Position - myRoot.Position).Magnitude or 0
+                text.Text = " " .. target.DisplayName .. "\n " .. math.floor(dist) .. " studs"
+                task.wait(0.1)
+            end
+            if TargetBillboard then TargetBillboard:Destroy() end
+        end)
+    end
+end
+
+local function UpdatePremiumTracer()
+    if not CamlockEnabled or not CamlockTarget then
+        if TracerBeam then TracerBeam.Enabled = false end
+        return
+    end
+
+    local myChar = LocalPlayer.Character
+    local targetChar = CamlockTarget.Character
+    if not myChar or not targetChar then return end
+
+    local myRoot = myChar:FindFirstChild("HumanoidRootPart")
+    local targetHead = targetChar:FindFirstChild("Head") or targetChar:FindFirstChild("HumanoidRootPart")
+    if not myRoot or not targetHead then return end
+
+    if not TracerBeam then CreatePremiumTracer() end
+
+    local att0 = Instance.new("Attachment", myRoot)
+    local att1 = Instance.new("Attachment", targetHead)
+
+    local velocity = targetChar:FindFirstChild("HumanoidRootPart") and targetChar.HumanoidRootPart.AssemblyLinearVelocity or Vector3.zero
+    local predictedPos = targetHead.Position + velocity * PredictionFactor
+
+    att1.Position = targetHead.CFrame:PointToObjectSpace(predictedPos)
+
+    TracerBeam.Attachment0 = att0
+    TracerBeam.Attachment1 = att1
+    TracerBeam.Enabled = true
+
+    task.delay(0.016, function()
+        pcall(function() att0:Destroy() att1:Destroy() end)
+    end)
+end
+
+-- ==================== CHAMS ====================
+local ChamsFolder = Instance.new("Folder")
+ChamsFolder.Name = "ChamsFolder"
+ChamsFolder.Parent = game.CoreGui
+
+local function ApplyChams(part)
+    if not part then return end
+    if ChamsEnabled then
+        local highlight = Instance.new("Highlight")
+        highlight.Adornee = part
+        highlight.FillColor = ChamsColor
+        highlight.OutlineColor = ChamsColor
+        highlight.FillTransparency = ChamsTransparency
+        highlight.OutlineTransparency = 0.3
+        highlight.Parent = ChamsFolder
+        return highlight
+    end
+end
+
+local function UpdateChams()
+    if not ChamsFolder then return end
+    for _, v in ipairs(ChamsFolder:GetChildren()) do
+        v:Destroy()
+    end
+    
+    if ChamsEnabled then
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player == LocalPlayer then continue end
+            local char = player.Character
+            if char then
+                for _, part in ipairs(char:GetChildren()) do
+                    if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                        ApplyChams(part)
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- ==================== FUNCTIONS ====================
+local function UpdateLagSwitch()
+    pcall(function()
+        if LagSwitchEnabled then
+            settings().Network.IncomingReplicationLag = LagStrength
+            settings().Network.OutgoingReplicationLag = LagStrength
+        else
+            settings().Network.IncomingReplicationLag = 0
+            settings().Network.OutgoingReplicationLag = 0
+        end
+    end)
+end
+
+local function ToggleLagSwitch()
+    LagSwitchEnabled = not LagSwitchEnabled
+    UpdateLagSwitch()
+    Library:Notification(LagSwitchEnabled and "Lagswitch ENABLED" or "Lagswitch DISABLED", "Strength: " .. LagStrength .. "s", 2)
+end
+
+local function AutoReload()
+    if not AutoReloadEnabled then return end
+    local char = LocalPlayer.Character
+    if not char then return end
+    local tool = char:FindFirstChildOfClass("Tool")
+    if not tool then return end
+    local ammo = tool:FindFirstChild("Ammo")
+    if ammo and ammo.Value == 0 then
+        MainEvent:FireServer("Reload")
+    end
+end
+
+local function AttemptRejoin()
+    Library:Notification("Rejoining...", "Please wait", 3)
+    task.wait(1)
+    TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+end
+
+local function IsVisible(target)
+    if not target or not target.Character then return false end
+    local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    local targetHead = target.Character:FindFirstChild("Head")
+    if not myRoot or not targetHead then return false end
+    local direction = (targetHead.Position - myRoot.Position)
+    local raycastParams = RaycastParams.new()
+    raycastParams.FilterDescendantsInstances = {LocalPlayer.Character}
+    raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+    raycastParams.IgnoreWater = true
+    local result = Workspace:Raycast(myRoot.Position, direction, raycastParams)
+    return result == nil or result.Instance:IsDescendantOf(target.Character)
+end
+
+local shootArgs = {[1] = {}, [2] = {}, [3] = Vector3.new(), [4] = Vector3.new(), [5] = 0}
+for i = 1, 5 do
+    shootArgs[1][i] = {Normal = Vector3.zero, Instance = nil, Position = Vector3.zero}
+    shootArgs[2][i] = {thePart = nil, theOffset = Vector3.zero}
+end
+
+local function isKO(p)
+    local c = p.Character
+    if not c then return true end
+    local h = c:FindFirstChild("Humanoid")
+    local b = c:FindFirstChild("BodyEffects")
+    return (h and h.Health <= 0) or (b and b:FindFirstChild("K.O") and b["K.O"].Value)
+end
+
+local function GetClosest()
+    local closest, minDist = nil, math.huge
+    local mousePos = UserInputService:GetMouseLocation()
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p == LocalPlayer or not p.Character then continue end
+        local sp = p.Character:FindFirstChild("SpecialParts")
+        local head = sp and sp:FindFirstChild("Head")
+        if not head then continue end
+        if VisibleCheckEnabled and not IsVisible(p) then continue end
+        local screenPos, onScreen = Camera:WorldToViewportPoint(head.Position)
+        if onScreen then
+            local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+            if dist < minDist then
+                minDist = dist
+                closest = p
+            end
+        end
+    end
+    return closest
+end
+
+local function GetClosestRage()
+    local closest, minDist = nil, math.huge
+    local mousePos = UserInputService:GetMouseLocation()
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p == LocalPlayer or not p.Character then continue end
+        local sp = p.Character:FindFirstChild("SpecialParts")
+        local head = sp and sp:FindFirstChild("Head")
+        if not head then continue end
+        local screenPos, onScreen = Camera:WorldToViewportPoint(head.Position)
+        if onScreen then
+            local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+            if dist < minDist and dist < RageModeFOV then
+                minDist = dist
+                closest = p
+            end
+        end
+    end
+    return closest
+end
+
+local function Shoot(target)
+    if VisibleCheckEnabled and not IsVisible(target) then return end
+    local c = target.Character
+    if not c or c:FindFirstChildOfClass("ForceField") or isKO(target) then return end
+    local sp = c:FindFirstChild("SpecialParts")
+    local head = sp and sp:FindFirstChild("Head")
+    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not head or not root then return end
+    local rp, hp = root.Position, head.Position
+    if MaxDistance > 0 and (hp - rp).Magnitude > MaxDistance then return end
+
+    local velocity = target.Character:FindFirstChild("HumanoidRootPart") and target.Character.HumanoidRootPart.AssemblyLinearVelocity or Vector3.zero
+    local predictedPos = hp + velocity * PredictionFactor
+
+    for i = 1, 5 do
+        shootArgs[1][i].Normal = predictedPos
+        shootArgs[1][i].Instance = head
+        shootArgs[1][i].Position = predictedPos
+        shootArgs[2][i].thePart = head
+        shootArgs[2][i].theOffset = Vector3.zero
+    end
+    shootArgs[3] = rp
+    shootArgs[4] = rp
+    shootArgs[5] = workspace:GetServerTimeNow()
+    MainEvent:FireServer("Shoot", shootArgs)
+    AutoReload()
+end
+
+-- Rage Mode Shoot
+local function RageShoot(target)
+    local c = target.Character
+    if not c or c:FindFirstChildOfClass("ForceField") or isKO(target) then return end
+    local sp = c:FindFirstChild("SpecialParts")
+    local bone = sp and sp:FindFirstChild("Head")
+    if not bone then return end
+    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    
+    local rp, bp = root.Position, bone.Position
+    if MaxDistance > 0 and (bp - rp).Magnitude > MaxDistance then return end
+
+    local velocity = target.Character:FindFirstChild("HumanoidRootPart") and target.Character.HumanoidRootPart.AssemblyLinearVelocity or Vector3.zero
+    local predictedPos = bp + velocity * PredictionFactor
+
+    for i = 1, 5 do
+        shootArgs[1][i].Normal = predictedPos
+        shootArgs[1][i].Instance = bone
+        shootArgs[1][i].Position = predictedPos
+        shootArgs[2][i].thePart = bone
+        shootArgs[2][i].theOffset = Vector3.zero
+    end
+    shootArgs[3] = rp
+    shootArgs[4] = rp
+    shootArgs[5] = workspace:GetServerTimeNow()
+    MainEvent:FireServer("Shoot", shootArgs)
+end
+
+local function TeleportToClosest()
+    local closest = GetClosest()
+    if not closest or not closest.Character then return end
+    local myChar = LocalPlayer.Character
+    local targetRoot = closest.Character:FindFirstChild("HumanoidRootPart")
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if myRoot and targetRoot then
+        myRoot.CFrame = targetRoot.CFrame + Vector3.new(0, 4, 0)
+    end
+end
+
+local function TeleportToCamlock()
+    if not CamlockTarget or not CamlockTarget.Character then return end
+    local myChar = LocalPlayer.Character
+    local targetRoot = CamlockTarget.Character:FindFirstChild("HumanoidRootPart")
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if myRoot and targetRoot then
+        myRoot.CFrame = targetRoot.CFrame + Vector3.new(0, 4, 0)
+    end
+end
+
+local function AntiVoidCheck()
+    if not AntiVoidEnabled then return end
+    local myChar = LocalPlayer.Character
+    if not myChar then return end
+    local root = myChar:FindFirstChild("HumanoidRootPart")
+    if root and root.Position.Y < AntiVoidHeight then
+        root.CFrame = root.CFrame + Vector3.new(0, 80, 0)
+        root.Velocity = Vector3.zero
+    end
+end
+
+local function AutoStomp()
+    if not AutoStompEnabled then return end
+    local myChar = LocalPlayer.Character
+    if not myChar then return end
+    local myRoot = myChar:FindFirstChild("HumanoidRootPart")
+    if not myRoot then return end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p == LocalPlayer then continue end
+        local char = p.Character
+        if not char then continue end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local root = char:FindFirstChild("HumanoidRootPart")
+        local bodyEffects = char:FindFirstChild("BodyEffects")
+        local isDowned = (hum and hum.Health <= 0) or (bodyEffects and bodyEffects:FindFirstChild("K.O") and bodyEffects["K.O"].Value)
+        if isDowned and root and (myRoot.Position - root.Position).Magnitude < 12 then
+            MainEvent:FireServer("Stomp")
+            task.wait(0.12)
+        end
+    end
+end
+
+local HitboxExpanderEnabled = false
+local HitboxExpandSize = 6
+local KnifeHitboxExpanderEnabled = false
+local KnifeHitboxExpandSize = 21
+local AutoEquipKnife = false
+local AutoKnifeEnabled = false
+local AutoKnifeHotkeyEnabled = false
+local CloseStrafeEnabled = false
+local KnifeHitboxESPEnabled = false
+local KnifeHitboxESPFolder = nil
+local KnifeHitboxESPColor = Color3.fromRGB(255, 0, 100)
+local KnifeConnectEnabled = false
+local lastKnifeTime = 0
+local lastStrafeTime = 0
+local STRAFE_THROTTLE = 0.016
+local BehindDistance = 1.2
+local SideStrength = 0.6
+local StrafeJitter = 0.3
+local StrafeHeightOffset = 0
+local ESPEnabled = false
+local OrbitEnabled = false
+local OrbitSpeed = 8
+local OrbitDistance = 6
+local OrbitHeight = 2
+
+local function UpdateHitboxExpander()
+    if not HitboxExpanderEnabled then return end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p == LocalPlayer then continue end
+        local char = p.Character
+        if char then
+            local root = char:FindFirstChild("HumanoidRootPart")
+            if root then
+                root.Size = Vector3.new(HitboxExpandSize, HitboxExpandSize, HitboxExpandSize)
+                root.Transparency = 0.7
+                root.Color = Color3.fromRGB(255, 0, 100)
+                root.CanCollide = false
+            end
+        end
+    end
+end
+
+local function HandleKnife()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local tool = char:FindFirstChildOfClass("Tool")
+    local hasKnife = tool and tool.Name:lower():find("knife")
+   
+    if AutoEquipKnife and CamlockEnabled and CamlockTarget and not hasKnife then
+        for _, item in ipairs(char:GetChildren()) do
+            if item:IsA("Tool") and item.Name:lower():find("knife") then
+                item.Parent = char
+                break
+            end
+        end
+    end
+
+    if not hasKnife or not CamlockEnabled or not CamlockTarget then
+        if KnifeHitboxESPFolder then KnifeHitboxESPFolder:Destroy() KnifeHitboxESPFolder = nil end
+        return
+    end
+
+    local target = CamlockTarget
+    local targetRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+    local myRoot = char:FindFirstChild("HumanoidRootPart")
+    if not targetRoot or not myRoot then return end
+
+    local blade = tool:FindFirstChild("Blade") or tool:FindFirstChild("Handle") or tool:FindFirstChildWhichIsA("BasePart")
+   
+    if KnifeConnectEnabled and blade then
+        blade.CanCollide = false
+        blade.Transparency = 0.1
+        blade.Size = blade.Size * 1.2
+    end
+
+    if KnifeHitboxESPEnabled and blade then
+        if not KnifeHitboxESPFolder then
+            KnifeHitboxESPFolder = Instance.new("Folder", game.CoreGui)
+            local box = Instance.new("BoxHandleAdornment", KnifeHitboxESPFolder)
+            box.Adornee = blade
+            box.Size = blade.Size + Vector3.new(1,1,1)
+            box.Color3 = KnifeHitboxESPColor
+            box.Transparency = 0.35
+            box.AlwaysOnTop = true
+        end
+    elseif KnifeHitboxESPFolder then
+        KnifeHitboxESPFolder:Destroy()
+        KnifeHitboxESPFolder = nil
+    end
+
+    local shouldAutoKnife = AutoKnifeEnabled or AutoKnifeHotkeyEnabled
+    if shouldAutoKnife and (tick() - lastKnifeTime) > 0.012 then
+        tool:Activate()
+        lastKnifeTime = tick()
+    end
+
+    if CloseStrafeEnabled and (tick() - lastStrafeTime) > STRAFE_THROTTLE then
+        local targetLook = targetRoot.CFrame.LookVector
+        local behindOffset = targetLook * -BehindDistance
+        local sideOffset = targetRoot.CFrame.RightVector * math.sin(tick() * 85) * SideStrength
+        local jitter = Vector3.new((math.random(-120,120)/100) * StrafeJitter ,StrafeHeightOffset,(math.random(-120,120)/100) * StrafeJitter )
+        local desiredPos = targetRoot.Position + behindOffset + sideOffset + jitter
+        myRoot.CFrame = CFrame.new(desiredPos, targetRoot.Position) * CFrame.Angles(0,math.rad(15),0)
+        myRoot.AssemblyLinearVelocity = Vector3.new(0,myRoot.AssemblyLinearVelocity.Y * 0.35 ,0)
+        lastStrafeTime = tick()
+    end
+end
+
+local function ToggleOrbit()
+    OrbitEnabled = not OrbitEnabled
+end
+
+-- ==================== UI CREATION FUNCTIONS ====================
+-- Each page's UI is built inside a separate function to avoid register limit errors.
+
+local function CreateCombatPage()
+    local CombatPage = Window:Page({Name = "Combat", SubPages = true, Columns = 2})
+    local MainCombatSub = CombatPage:SubPage({Name = "Main", Columns = 2})
+    local KnifeSub = CombatPage:SubPage({Name = "Knife", Columns = 2})
+    local HitboxSub = CombatPage:SubPage({Name = "Hitbox", Columns = 2})
+
+    -- Main Combat
+    local CombatLeft = MainCombatSub:Section({Name = "Combat Settings", Side = 1})
+    local CombatRight = MainCombatSub:Section({Name = "Combat Options", Side = 2})
+
+    CombatLeft:Toggle({
+        Name = "Invisible Camlock (X)",
+        Flag = "Camlock",
+        Default = false,
+        Callback = function(v)
+            CamlockEnabled = v
+            if not v then
+                CamlockTarget = nil
+                if TargetHighlight then TargetHighlight:Destroy() TargetHighlight = nil end
+                if TargetBillboard then TargetBillboard:Destroy() TargetBillboard = nil end
+                if TracerBeam then TracerBeam.Enabled = false end
+            end
+        end
+    })
+
+    CombatLeft:Toggle({
+        Name = "Force Hit (Hold LMB)",
+        Flag = "ForceHit",
+        Default = false,
+        Callback = function(v) ForceHitEnabled = v end
+    })
+
+    CombatLeft:Toggle({
+        Name = "Full Auto Shoot",
+        Flag = "AutoShoot",
+        Default = true,
+        Callback = function(v) AutoShootEnabled = v end
+    })
+
+    CombatLeft:Toggle({
+        Name = "Rapid Fire",
+        Flag = "RapidFire",
+        Default = false,
+        Callback = function(v) RapidFireEnabled = v end
+    })
+
+    CombatLeft:Toggle({
+        Name = "Visible Check",
+        Flag = "VisibleCheck",
+        Default = true,
+        Callback = function(v) VisibleCheckEnabled = v end
+    })
+
+    CombatLeft:Slider({
+        Name = "Max Distance",
+        Flag = "MaxDistance",
+        Min = 0,
+        Max = 400,
+        Default = 400,
+        Decimals = 0,
+        Suffix = " studs",
+        Callback = function(v) MaxDistance = v end
+    })
+
+    CombatRight:Slider({
+        Name = "Prediction Factor",
+        Flag = "Prediction",
+        Min = 0,
+        Max = 0.5,
+        Default = 0.17,
+        Decimals = 2,
+        Suffix = "s",
+        Callback = function(v) PredictionFactor = v end
+    })
+
+    CombatRight:Toggle({
+        Name = "Orbit Target",
+        Flag = "Orbit",
+        Default = false,
+        Callback = ToggleOrbit
+    })
+
+    CombatRight:Slider({
+        Name = "Orbit Speed",
+        Flag = "OrbitSpeed",
+        Min = 1,
+        Max = 20,
+        Default = 8,
+        Decimals = 1,
+        Callback = function(v) OrbitSpeed = v end
+    })
+
+    CombatRight:Slider({
+        Name = "Orbit Distance",
+        Flag = "OrbitDistance",
+        Min = 3,
+        Max = 15,
+        Default = 6,
+        Decimals = 1,
+        Suffix = " studs",
+        Callback = function(v) OrbitDistance = v end
+    })
+
+    CombatRight:Slider({
+        Name = "Orbit Height",
+        Flag = "OrbitHeight",
+        Min = -5,
+        Max = 10,
+        Default = 2,
+        Decimals = 1,
+        Suffix = " studs",
+        Callback = function(v) OrbitHeight = v end
+    })
+
+    -- Knife
+    local KnifeLeft = KnifeSub:Section({Name = "Knife Settings", Side = 1})
+    local KnifeRight = KnifeSub:Section({Name = "Knife Options", Side = 2})
+
+    KnifeLeft:Toggle({
+        Name = "Auto Knife (Always)",
+        Flag = "AutoKnife",
+        Default = false,
+        Callback = function(v) AutoKnifeEnabled = v end
+    })
+
+    KnifeLeft:Toggle({
+        Name = "Auto Equip Knife",
+        Flag = "AutoEquipKnife",
+        Default = false,
+        Callback = function(v) AutoEquipKnife = v end
+    })
+
+    KnifeLeft:Toggle({
+        Name = "Knife Hitbox Expander",
+        Flag = "KnifeHitboxExpander",
+        Default = false,
+        Callback = function(v) KnifeHitboxExpanderEnabled = v end
+    })
+
+    KnifeLeft:Slider({
+        Name = "Knife Expander Size",
+        Flag = "KnifeExpandSize",
+        Min = 1,
+        Max = 50,
+        Default = 21,
+        Decimals = 1,
+        Callback = function(v) KnifeHitboxExpandSize = v end
+    })
+
+    KnifeRight:Toggle({
+        Name = "Knife Strafe (Unhittable)",
+        Flag = "KnifeStrafe",
+        Default = false,
+        Callback = function(v) CloseStrafeEnabled = v end
+    })
+
+    KnifeRight:Toggle({
+        Name = "Knife Hitbox ESP",
+        Flag = "KnifeESP",
+        Default = false,
+        Callback = function(v) KnifeHitboxESPEnabled = v end
+    })
+
+    KnifeRight:Toggle({
+        Name = "Knife Connect",
+        Flag = "KnifeConnect",
+        Default = false,
+        Callback = function(v) KnifeConnectEnabled = v end
+    })
+
+    -- Hitbox
+    local HitboxLeft = HitboxSub:Section({Name = "Hitbox Settings", Side = 1})
+
+    HitboxLeft:Toggle({
+        Name = "Hitbox Expander",
+        Flag = "HitboxExpander",
+        Default = false,
+        Callback = function(v) HitboxExpanderEnabled = v end
+    })
+
+    HitboxLeft:Slider({
+        Name = "Expand Size",
+        Flag = "HitboxSize",
+        Min = 1,
+        Max = 15,
+        Default = 6,
+        Decimals = 1,
+        Callback = function(v) HitboxExpandSize = v end
+    })
+end
+
+local function CreateMovementPage()
+    local MovementPage = Window:Page({Name = "Movement", Columns = 2})
+    local MoveLeft = MovementPage:Section({Name = "Movement Settings", Side = 1})
+    local MoveRight = MovementPage:Section({Name = "Movement Options", Side = 2})
+
+    MoveLeft:Toggle({
+        Name = "Infinite Jump",
+        Flag = "InfiniteJump",
+        Default = false,
+        Callback = function(v) InfiniteJumpEnabled = v end
+    })
+
+    MoveLeft:Toggle({
+        Name = "Speed Boost",
+        Flag = "SpeedBoost",
+        Default = false,
+        Callback = function(v) SpeedBoostEnabled = v end
+    })
+
+    MoveLeft:Slider({
+        Name = "Speed Boost Value",
+        Flag = "SpeedValue",
+        Min = 16,
+        Max = 100,
+        Default = 50,
+        Decimals = 0,
+        Callback = function(v) SpeedValue = v end
+    })
+
+    MoveLeft:Toggle({
+        Name = "Anti-Lock",
+        Flag = "AntiLock",
+        Default = false,
+        Callback = function(v) AntiLockEnabled = v end
+    })
+
+    MoveLeft:Toggle({
+        Name = "CFrame Speed (Hold Shift)",
+        Flag = "CFrameSpeed",
+        Default = false,
+        Callback = function(v) CFrameSpeedEnabled = v end
+    })
+
+    MoveLeft:Slider({
+        Name = "CFrame Speed Value",
+        Flag = "CFrameSpeedValue",
+        Min = 0.1,
+        Max = 1.5,
+        Default = 0.5,
+        Decimals = 1,
+        Callback = function(v) CFrameSpeedValue = v end
+    })
+
+    MoveRight:Toggle({
+        Name = "CFrame Fly",
+        Flag = "CFrameFly",
+        Default = false,
+        Callback = function(v) CFrameFlyEnabled = v end
+    })
+
+    MoveRight:Slider({
+        Name = "Fly Speed",
+        Flag = "FlySpeed",
+        Min = 10,
+        Max = 300,
+        Default = 100,
+        Decimals = 0,
+        Callback = function(v) FlySpeed = v end
+    })
+
+    MoveRight:Toggle({
+        Name = "Auto Stomp",
+        Flag = "AutoStomp",
+        Default = false,
+        Callback = function(v) AutoStompEnabled = v end
+    })
+
+    MoveRight:Toggle({
+        Name = "Custom Jump Power",
+        Flag = "CustomJumpPower",
+        Default = false,
+        Callback = function(v) CustomJumpPowerEnabled = v end
+    })
+
+    MoveRight:Slider({
+        Name = "Jump Power",
+        Flag = "JumpPower",
+        Min = 16,
+        Max = 200,
+        Default = 50,
+        Decimals = 0,
+        Callback = function(v) JumpPowerValue = v end
+    })
+
+    MoveRight:Toggle({
+        Name = "Custom WalkSpeed",
+        Flag = "CustomWalkSpeed",
+        Default = false,
+        Callback = function(v) CustomWalkSpeedEnabled = v end
+    })
+
+    MoveRight:Slider({
+        Name = "WalkSpeed",
+        Flag = "WalkSpeed",
+        Min = 16,
+        Max = 200,
+        Default = 50,
+        Decimals = 0,
+        Callback = function(v) WalkSpeedValue = v end
+    })
+
+    MoveRight:Toggle({
+        Name = "Anti Void",
+        Flag = "AntiVoid",
+        Default = false,
+        Callback = function(v) AntiVoidEnabled = v end
+    })
+end
+
+local function CreatePlayerPage()
+    local PlayerPage = Window:Page({Name = "Player", Columns = 2})
+    local PlayerLeft = PlayerPage:Section({Name = "God Mode", Side = 1})
+    local PlayerRight = PlayerPage:Section({Name = "Fake Ping", Side = 2})
+
+    PlayerLeft:Toggle({
+        Name = "God Mode (Z Key)",
+        Flag = "GodMode",
+        Default = false,
+        Callback = function(v)
+            getgenv().godmodeEnabled = v
+            if v then
+                getgenv().gm_start()
+            else
+                getgenv().gm_stop()
+            end
+        end
+    })
+
+    PlayerLeft:Toggle({
+        Name = "Void (V Key)",
+        Flag = "Void",
+        Default = false,
+        Callback = function(v)
+            if v then
+                ToggleVoid()
+            else
+                if getgenv()["666"] then
+                    ToggleVoid()
+                end
+            end
+        end
+    })
+
+    PlayerRight:Toggle({
+        Name = "Enable Fake Ping",
+        Flag = "FakePing",
+        Default = false,
+        Callback = function(v) 
+            FakePingEnabled = v
+            if v then
+                settings().Network.IncomingReplicationLag = FakePingValue / 1000
+            else
+                if not LagSwitchEnabled then
+                    settings().Network.IncomingReplicationLag = 0
+                end
+            end
+        end
+    })
+
+    PlayerRight:Slider({
+        Name = "Fake Ping Value (ms)",
+        Flag = "FakePingValue",
+        Min = 200,
+        Max = 3000,
+        Default = 1800,
+        Decimals = 0,
+        Suffix = "ms",
+        Callback = function(v) 
+            FakePingValue = v
+            if FakePingEnabled then
+                settings().Network.IncomingReplicationLag = v / 1000
+            end
+        end
+    })
+
+    PlayerRight:Toggle({
+        Name = "Desync (Raknet)",
+        Flag = "Desync",
+        Default = false,
+        Callback = function(v) desyncEnabled = v end
+    })
+
+    PlayerRight:Toggle({
+        Name = "Unwalk",
+        Flag = "Unwalk",
+        Default = false,
+        Callback = function(v) unwalkEnabled = v end
+    })
+end
+
+local function CreateHVHPage()
+    local HVHPage = Window:Page({Name = "HVH", Columns = 2})
+    local HVHLeft = HVHPage:Section({Name = "HVH Settings", Side = 1})
+    local HVHRight = HVHPage:Section({Name = "Anti-Aim", Side = 2})
+
+    HVHLeft:Toggle({
+        Name = "Auto Reload",
+        Flag = "AutoReload",
+        Default = false,
+        Callback = function(v) AutoReloadEnabled = v end
+    })
+
+    HVHLeft:Toggle({
+        Name = "Auto Wall",
+        Flag = "AutoWall",
+        Default = false,
+        Callback = function(v) AutoWallEnabled = v end
+    })
+
+    HVHLeft:Toggle({
+        Name = "Hit Sounds",
+        Flag = "HitSounds",
+        Default = false,
+        Callback = function(v) HitSounds = v end
+    })
+
+    HVHLeft:Slider({
+        Name = "Hit Sound Volume",
+        Flag = "HitSoundVolume",
+        Min = 0.1,
+        Max = 1,
+        Default = 0.5,
+        Decimals = 1,
+        Callback = function(v) HitSoundVolume = v end
+    })
+
+    HVHLeft:Toggle({
+        Name = "Silent Aim",
+        Flag = "SilentAim",
+        Default = false,
+        Callback = function(v) SilentAimEnabled = v end
+    })
+
+    HVHLeft:Dropdown({
+        Name = "Silent Aim Bone",
+        Flag = "SilentAimBone",
+        Items = {"Head", "Chest", "Pelvis", "Random"},
+        Default = "Head",
+        Multi = false,
+        Callback = function(v) SilentAimBone = v end
+    })
+
+    HVHLeft:Slider({
+        Name = "Silent Aim FOV",
+        Flag = "SilentAimFOV",
+        Min = 1,
+        Max = 180,
+        Default = 90,
+        Decimals = 0,
+        Callback = function(v) SilentAimFOV = v end
+    })
+
+    HVHLeft:Toggle({
+        Name = "Trigger Bot",
+        Flag = "TriggerBot",
+        Default = false,
+        Callback = function(v) TriggerBotEnabled = v end
+    })
+
+    HVHLeft:Slider({
+        Name = "Trigger Bot Delay",
+        Flag = "TriggerBotDelay",
+        Min = 0.01,
+        Max = 1,
+        Default = 0.1,
+        Decimals = 2,
+        Callback = function(v) TriggerBotDelay = v end
+    })
+
+    HVHLeft:Toggle({
+        Name = "Auto Pistol",
+        Flag = "AutoPistol",
+        Default = false,
+        Callback = function(v) AutoPistolEnabled = v end
+    })
+
+    HVHLeft:Slider({
+        Name = "Auto Pistol Delay",
+        Flag = "AutoPistolDelay",
+        Min = 0.01,
+        Max = 0.5,
+        Default = 0.05,
+        Decimals = 2,
+        Callback = function(v) AutoPistolDelay = v end
+    })
+
+    HVHRight:Toggle({
+        Name = "Anti-Aim",
+        Flag = "AntiAim",
+        Default = false,
+        Callback = function(v) AntiAimEnabled = v end
+    })
+
+    HVHRight:Dropdown({
+        Name = "Anti-Aim Type",
+        Flag = "AntiAimType",
+        Default = "Jitter",
+        Multi = false,
+        Items = {"Jitter", "Spin", "Backwards", "Sideways", "Down", "Random"},
+        Callback = function(v) AntiAimType = v end
+    })
+
+    HVHRight:Slider({
+        Name = "Jitter Amount",
+        Flag = "JitterAmount",
+        Min = 1,
+        Max = 90,
+        Default = 45,
+        Decimals = 0,
+        Suffix = "°",
+        Callback = function(v) JitterAmount = v end
+    })
+
+    HVHRight:Slider({
+        Name = "Spin Speed",
+        Flag = "SpinSpeed",
+        Min = 1,
+        Max = 20,
+        Default = 8,
+        Decimals = 1,
+        Callback = function(v) SpinSpeed = v end
+    })
+
+    HVHRight:Slider({
+        Name = "Aim Smoothness",
+        Flag = "AimSmoothnessHVH",
+        Min = 0,
+        Max = 20,
+        Default = 0,
+        Decimals = 1,
+        Callback = function(v) AimSmoothness = v end
+    })
+
+    HVHRight:Slider({
+        Name = "Aim FOV",
+        Flag = "AimFOVHVH",
+        Min = 0,
+        Max = 360,
+        Default = 0,
+        Decimals = 0,
+        Callback = function(v) AimFOV = v end
+    })
+end
+
+local function CreateRagePage()
+    local RagePage = Window:Page({Name = "Rage", Columns = 2})
+    local RageLeft = RagePage:Section({Name = "Rage Mode", Side = 1})
+    local RageRight = RagePage:Section({Name = "Rage Settings", Side = 2})
+
+    RageLeft:Toggle({
+        Name = "Rage Mode",
+        Flag = "RageMode",
+        Default = false,
+        Callback = function(v) RageModeEnabled = v end
+    })
+
+    RageLeft:Slider({
+        Name = "Rage FOV",
+        Flag = "RageFOV",
+        Min = 1,
+        Max = 360,
+        Default = 180,
+        Decimals = 0,
+        Callback = function(v) RageModeFOV = v end
+    })
+
+    RageLeft:Slider({
+        Name = "Rage Smoothness",
+        Flag = "RageSmoothness",
+        Min = 0,
+        Max = 20,
+        Default = 0,
+        Decimals = 1,
+        Callback = function(v) RageModeSmoothness = v end
+    })
+
+    RageLeft:Slider({
+        Name = "Hit Chance (%)",
+        Flag = "RageHitChance",
+        Min = 1,
+        Max = 100,
+        Default = 100,
+        Decimals = 0,
+        Callback = function(v) RageModeHitChance = v end
+    })
+
+    RageLeft:Slider({
+        Name = "Min Damage",
+        Flag = "RageMinDamage",
+        Min = 1,
+        Max = 100,
+        Default = 100,
+        Decimals = 0,
+        Callback = function(v) RageModeMinDamage = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage Auto Wall",
+        Flag = "RageAutoWall",
+        Default = false,
+        Callback = function(v) RageModeAutoWall = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage Multi Point",
+        Flag = "RageMultiPoint",
+        Default = false,
+        Callback = function(v) RageModeMultiPoint = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage PSilent",
+        Flag = "RagePSilent",
+        Default = false,
+        Callback = function(v) RageModePSilent = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage Double Tap",
+        Flag = "RageDoubleTap",
+        Default = false,
+        Callback = function(v) RageModeDoubleTap = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage Fake Lag",
+        Flag = "RageFakeLag",
+        Default = false,
+        Callback = function(v) RageModeFakeLag = v end
+    })
+
+    RageRight:Slider({
+        Name = "Fake Lag Amount",
+        Flag = "RageFakeLagAmount",
+        Min = 1,
+        Max = 20,
+        Default = 10,
+        Decimals = 0,
+        Callback = function(v) RageModeFakeLagAmount = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage Auto Peek",
+        Flag = "RageAutoPeek",
+        Default = false,
+        Callback = function(v) RageModeAutoPeek = v end
+    })
+
+    RageRight:Toggle({
+        Name = "Rage Auto Stop",
+        Flag = "RageAutoStop",
+        Default = false,
+        Callback = function(v) RageModeAutoStop = v end
+    })
+end
+
+local function CreateVisualsPage()
+    local VisualsPage = Window:Page({Name = "Visuals", SubPages = true, Columns = 2})
+    local VisualsMainSub = VisualsPage:SubPage({Name = "Main", Columns = 2})
+    local VisualsESPSub = VisualsPage:SubPage({Name = "ESP", Columns = 2})
+    local VisualsWorldSub = VisualsPage:SubPage({Name = "World", Columns = 2})
+
+    -- Main Visuals
+    local VisMainLeft = VisualsMainSub:Section({Name = "Visual Settings", Side = 1})
+    local VisMainRight = VisualsMainSub:Section({Name = "Crosshair", Side = 2})
+
+    VisMainLeft:Toggle({
+        Name = "Chams",
+        Flag = "Chams",
+        Default = false,
+        Callback = function(v) 
+            ChamsEnabled = v
+            UpdateChams()
+        end
+    })
+
+    VisMainLeft:Colorpicker({
+        Name = "Chams Color",
+        Flag = "ChamsColor",
+        Default = Color3.fromRGB(154, 213, 222),
+        Callback = function(v) 
+            ChamsColor = v
+            UpdateChams()
+        end
+    })
+
+    VisMainLeft:Slider({
+        Name = "Chams Transparency",
+        Flag = "ChamsTransparency",
+        Min = 0,
+        Max = 1,
+        Default = 0,
+        Decimals = 1,
+        Callback = function(v) 
+            ChamsTransparency = v
+            UpdateChams()
+        end
+    })
+
+    VisMainLeft:Toggle({
+        Name = "Glow",
+        Flag = "Glow",
+        Default = false,
+        Callback = function(v) GlowEnabled = v end
+    })
+
+    VisMainLeft:Colorpicker({
+        Name = "Glow Color",
+        Flag = "GlowColor",
+        Default = Color3.fromRGB(255, 0, 0),
+        Callback = function(v) GlowColor = v end
+    })
+
+    VisMainLeft:Toggle({
+        Name = "Tracers",
+        Flag = "Tracers",
+        Default = false,
+        Callback = function(v) TracersEnabled = v end
+    })
+
+    VisMainLeft:Colorpicker({
+        Name = "Tracers Color",
+        Flag = "TracersColor",
+        Default = Color3.fromRGB(154, 213, 222),
+        Callback = function(v) TracersColor = v end
+    })
+
+    VisMainLeft:Toggle({
+        Name = "Skeleton",
+        Flag = "Skeleton",
+        Default = false,
+        Callback = function(v) SkeletonEnabled = v end
+    })
+
+    VisMainLeft:Colorpicker({
+        Name = "Skeleton Color",
+        Flag = "SkeletonColor",
+        Default = Color3.fromRGB(255, 255, 255),
+        Callback = function(v) SkeletonColor = v end
+    })
+
+    VisMainLeft:Slider({
+        Name = "Skeleton Thickness",
+        Flag = "SkeletonThickness",
+        Min = 1,
+        Max = 5,
+        Default = 1,
+        Decimals = 0,
+        Callback = function(v) SkeletonThickness = v end
+    })
+
+    VisMainRight:Toggle({
+        Name = "Crosshair",
+        Flag = "Crosshair",
+        Default = false,
+        Callback = function(v) CrosshairEnabled = v end
+    })
+
+    VisMainRight:Colorpicker({
+        Name = "Crosshair Color",
+        Flag = "CrosshairColor",
+        Default = Color3.fromRGB(255, 255, 255),
+        Callback = function(v) CrosshairColor = v end
+    })
+
+    VisMainRight:Slider({
+        Name = "Crosshair Size",
+        Flag = "CrosshairSize",
+        Min = 5,
+        Max = 50,
+        Default = 20,
+        Decimals = 0,
+        Callback = function(v) CrosshairSize = v end
+    })
+
+    VisMainRight:Slider({
+        Name = "Crosshair Thickness",
+        Flag = "CrosshairThickness",
+        Min = 1,
+        Max = 5,
+        Default = 2,
+        Decimals = 0,
+        Callback = function(v) CrosshairThickness = v end
+    })
+
+    VisMainRight:Slider({
+        Name = "Crosshair Gap",
+        Flag = "CrosshairGap",
+        Min = 0,
+        Max = 20,
+        Default = 4,
+        Decimals = 0,
+        Callback = function(v) CrosshairGap = v end
+    })
+
+    VisMainRight:Toggle({
+        Name = "Crosshair Dot",
+        Flag = "CrosshairDot",
+        Default = true,
+        Callback = function(v) CrosshairDot = v end
+    })
+
+    -- ESP Subpage
+    local VisESPSection = VisualsESPSub:Section({Name = "ESP", Side = 1})
+    local VisESPSettings = VisualsESPSub:Section({Name = "ESP Settings", Side = 2})
+    local VisItemESP = VisualsESPSub:Section({Name = "Item ESP", Side = 2})
+
+    VisESPSection:Toggle({
+        Name = "ESP Enabled",
+        Flag = "ESPEnabled",
+        Default = false,
+        Callback = function(v) ESPEnabled = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Box ESP",
+        Flag = "BoxESP",
+        Default = false,
+        Callback = function(v) BoxESPEnabled = v end
+    })
+
+    VisESPSection:Colorpicker({
+        Name = "Box Color",
+        Flag = "BoxESPColor",
+        Default = Color3.fromRGB(255, 255, 255),
+        Callback = function(v) BoxESPColor = v end
+    })
+
+    VisESPSection:Slider({
+        Name = "Box Thickness",
+        Flag = "BoxESPThickness",
+        Min = 1,
+        Max = 4,
+        Default = 1,
+        Decimals = 0,
+        Callback = function(v) BoxESPThickness = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Name ESP",
+        Flag = "NameESP",
+        Default = true,
+        Callback = function(v) NameESPEnabled = v end
+    })
+
+    VisESPSection:Colorpicker({
+        Name = "Name Color",
+        Flag = "NameESPColor",
+        Default = Color3.fromRGB(255, 255, 255),
+        Callback = function(v) NameESPColor = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Health ESP",
+        Flag = "HealthESP",
+        Default = true,
+        Callback = function(v) HealthESPEnabled = v end
+    })
+
+    VisESPSection:Colorpicker({
+        Name = "Health Color",
+        Flag = "HealthESPColor",
+        Default = Color3.fromRGB(0, 255, 0),
+        Callback = function(v) HealthESPColor = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Distance ESP",
+        Flag = "DistanceESP",
+        Default = true,
+        Callback = function(v) DistanceESPEnabled = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Weapon ESP",
+        Flag = "WeaponESP",
+        Default = true,
+        Callback = function(v) WeaponESPEnabled = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Ammo ESP",
+        Flag = "AmmoESP",
+        Default = false,
+        Callback = function(v) AmmoESPEnabled = v end
+    })
+
+    VisESPSection:Toggle({
+        Name = "Gun ESP",
+        Flag = "GunESP",
+        Default = false,
+        Callback = function(v) GunESPEnabled = v end
+    })
+
+    VisESPSection:Colorpicker({
+        Name = "Gun ESP Color",
+        Flag = "GunESPColor",
+        Default = Color3.fromRGB(255, 200, 0),
+        Callback = function(v) GunESPColor = v end
+    })
+
+    VisESPSettings:Slider({
+        Name = "ESP Max Distance",
+        Flag = "ESPMaxDist",
+        Min = 0,
+        Max = 5000,
+        Default = 0,
+        Decimals = 0,
+        Suffix = " studs",
+        Callback = function(v) ESPMaxDistance = v end
+    })
+
+    VisESPSettings:Slider({
+        Name = "Name Size",
+        Flag = "NameSize",
+        Min = 8,
+        Max = 20,
+        Default = 13,
+        Decimals = 0,
+        Callback = function(v) NameESPSize = v end
+    })
+
+    VisItemESP:Toggle({
+        Name = "Item ESP",
+        Flag = "ItemESP",
+        Default = false,
+        Callback = function(v) ItemESPEnabled = v end
+    })
+
+    VisItemESP:Toggle({
+        Name = "Guns",
+        Flag = "ItemESPGuns",
+        Default = true,
+        Callback = function(v) ItemESPGuns = v end
+    })
+
+    VisItemESP:Toggle({
+        Name = "Ammo",
+        Flag = "ItemESPAmmo",
+        Default = true,
+        Callback = function(v) ItemESPAmmo = v end
+    })
+
+    VisItemESP:Toggle({
+        Name = "Cash",
+        Flag = "ItemESPCash",
+        Default = true,
+        Callback = function(v) ItemESPCash = v end
+    })
+
+    VisItemESP:Colorpicker({
+        Name = "Item Color",
+        Flag = "ItemESPColor",
+        Default = Color3.fromRGB(0, 255, 255),
+        Callback = function(v) ItemESPColor = v end
+    })
+
+    -- World Subpage
+    local VisWorldLeft = VisualsWorldSub:Section({Name = "World", Side = 1})
+    local VisWorldRight = VisualsWorldSub:Section({Name = "World Settings", Side = 2})
+
+    VisWorldLeft:Colorpicker({
+        Name = "Ambient Color",
+        Flag = "AmbientColor",
+        Default = Color3.fromRGB(255, 255, 255),
+        Callback = function(v) 
+            AmbientColor = v
+            Lighting.Ambient = v
+        end
+    })
+
+    VisWorldLeft:Colorpicker({
+        Name = "Fog Color",
+        Flag = "FogColor",
+        Default = Color3.fromRGB(255, 255, 255),
+        Callback = function(v) 
+            FogColor = v
+            Lighting.FogColor = v
+        end
+    })
+
+    VisWorldLeft:Toggle({
+        Name = "Remove Fog",
+        Flag = "RemoveFog",
+        Default = false,
+        Callback = function(v) 
+            RemoveFog = v
+            if v then
+                Lighting.FogEnd = 0
+                Lighting.FogStart = 0
+            else
+                Lighting.FogEnd = 100000
+                Lighting.FogStart = 0
+            end
+        end
+    })
+
+    VisWorldLeft:Toggle({
+        Name = "Full Bright",
+        Flag = "FullBright",
+        Default = false,
+        Callback = function(v) 
+            FullBright = v
+            if v then
+                Lighting.Brightness = 2
+                Lighting.ClockTime = 12
+            else
+                Lighting.Brightness = 1
+            end
+        end
+    })
+
+    VisWorldRight:Toggle({
+        Name = "No Sky",
+        Flag = "NoSky",
+        Default = false,
+        Callback = function(v) 
+            NoSky = v
+            if v then
+                Lighting.Sky = nil
+            end
+        end
+    })
+
+    VisWorldRight:Toggle({
+        Name = "No Shadows",
+        Flag = "NoShadows",
+        Default = false,
+        Callback = function(v) 
+            NoShadows = v
+            Lighting.ShadowSoftness = v and 0 or 1
+        end
+    })
+
+    VisWorldRight:Slider({
+        Name = "Field of View",
+        Flag = "FOV",
+        Min = 60,
+        Max = 120,
+        Default = 90,
+        Decimals = 0,
+        Callback = function(v) 
+            FOVValue = v
+            Camera.FieldOfView = v
+        end
+    })
+end
+
+local function CreateUtilityPage()
+    local UtilityPage = Window:Page({Name = "Utility", Columns = 2})
+    local UtilLeft = UtilityPage:Section({Name = "Utility Settings", Side = 1})
+    local UtilRight = UtilityPage:Section({Name = "Lagswitch", Side = 2})
+
+    UtilLeft:Toggle({
+        Name = "Auto Rejoin Server",
+        Flag = "AutoRejoin",
+        Default = false,
+        Callback = function(v) AutoRejoinEnabled = v end
+    })
+
+    UtilLeft:Button("Rejoin Server Now", AttemptRejoin)
+
+    UtilLeft:Button("Teleport to Closest", TeleportToClosest)
+    UtilLeft:Button("Teleport to Camlock Target", TeleportToCamlock)
+
+    UtilLeft:Toggle({
+        Name = "Anti-Cheat Bypass",
+        Flag = "AntiCheat",
+        Default = false,
+        Callback = function(v) AntiCheatEnabled = v end
+    })
+
+    UtilRight:Toggle({
+        Name = "Server Side Lagswitch (L)",
+        Flag = "Lagswitch",
+        Default = false,
+        Callback = function(v)
+            if v then
+                ToggleLagSwitch()
+            else
+                if LagSwitchEnabled then
+                    ToggleLagSwitch()
+                end
+            end
+        end
+    })
+
+    UtilRight:Slider({
+        Name = "Lag Strength",
+        Flag = "LagStrength",
+        Min = 0.1,
+        Max = 3,
+        Default = 1.5,
+        Decimals = 1,
+        Suffix = "s",
+        Callback = function(v) 
+            LagStrength = v
+            UpdateLagSwitch()
+        end
+    })
+end
+
+-- ==================== CREATE ALL PAGES ====================
+CreateCombatPage()
+CreateMovementPage()
+CreatePlayerPage()
+CreateHVHPage()
+CreateRagePage()
+CreateVisualsPage()
+CreateUtilityPage()
+
+-- Settings page (from library)
+local SettingsPage = Library:CreateSettingsPage(Window, Watermark, KeybindList)
+
+-- ==================== CROSSHAIR ====================
+local CrosshairGui = Instance.new("ScreenGui")
+CrosshairGui.Name = "CrosshairGui"
+CrosshairGui.Parent = game.CoreGui
+CrosshairGui.Enabled = false
+
+local CrosshairFrame = Instance.new("Frame")
+CrosshairFrame.Name = "Crosshair"
+CrosshairFrame.Size = UDim2.new(0, 20, 0, 20)
+CrosshairFrame.Position = UDim2.new(0.5, -10, 0.5, -10)
+CrosshairFrame.BackgroundTransparency = 1
+CrosshairFrame.Parent = CrosshairGui
+
+local TopLine = Instance.new("Frame")
+TopLine.Size = UDim2.new(0, 2, 0, 8)
+TopLine.Position = UDim2.new(0.5, -1, 0, 0)
+TopLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TopLine.Parent = CrosshairFrame
+
+local BottomLine = Instance.new("Frame")
+BottomLine.Size = UDim2.new(0, 2, 0, 8)
+BottomLine.Position = UDim2.new(0.5, -1, 1, -8)
+BottomLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BottomLine.Parent = CrosshairFrame
+
+local LeftLine = Instance.new("Frame")
+LeftLine.Size = UDim2.new(0, 8, 0, 2)
+LeftLine.Position = UDim2.new(0, 0, 0.5, -1)
+LeftLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+LeftLine.Parent = CrosshairFrame
+
+local RightLine = Instance.new("Frame")
+RightLine.Size = UDim2.new(0, 8, 0, 2)
+RightLine.Position = UDim2.new(1, -8, 0.5, -1)
+RightLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+RightLine.Parent = CrosshairFrame
+
+local CenterDot = Instance.new("Frame")
+CenterDot.Size = UDim2.new(0, 2, 0, 2)
+CenterDot.Position = UDim2.new(0.5, -1, 0.5, -1)
+CenterDot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+CenterDot.Parent = CrosshairFrame
+
+-- ==================== MAIN LOOP ====================
+RunService.RenderStepped:Connect(function()
+    -- Camlock & shooting
+    if CamlockEnabled and CamlockTarget then
+        local shouldShoot = (ForceHitEnabled and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)) or AutoShootEnabled
+        if shouldShoot then
+            local fireCount = RapidFireEnabled and 8 or 4
+            for i = 1, fireCount do task.spawn(Shoot, CamlockTarget) end
+        end
+    end
+
+    -- Rage Mode
+    if RageModeEnabled then
+        local target = GetClosestRage()
+        if target then
+            if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) or AutoShootEnabled then
+                RageShoot(target)
+            end
+        end
+    end
+
+    UpdatePremiumTracer()
+    HandleKnife()
+    if HitboxExpanderEnabled then UpdateHitboxExpander() end
+    AntiVoidCheck()
+
+    -- Anti-Aim
+    if AntiAimEnabled and LocalPlayer.Character then
+        local root = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            if AntiAimType == "Jitter" then
+                root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(math.sin(tick() * 10) * JitterAmount), 0)
+            elseif AntiAimType == "Spin" then
+                root.CFrame = root.CFrame * CFrame.Angles(0, tick() * SpinSpeed, 0)
+            elseif AntiAimType == "Backwards" then
+                root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(180), 0)
+            elseif AntiAimType == "Sideways" then
+                root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(90), 0)
+            elseif AntiAimType == "Down" then
+                root.CFrame = root.CFrame * CFrame.Angles(math.rad(45), 0, 0)
+            elseif AntiAimType == "Random" then
+                root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(math.random(-180, 180)), 0)
+            end
+        end
+    end
+
+    if OrbitEnabled and CamlockTarget and CamlockTarget.Character then
+        local char = LocalPlayer.Character
+        local targetRoot = CamlockTarget.Character:FindFirstChild("HumanoidRootPart")
+        local myRoot = char and char:FindFirstChild("HumanoidRootPart")
+        if myRoot and targetRoot then
+            local angle = tick() * OrbitSpeed
+            local xOffset = math.cos(angle) * OrbitDistance
+            local zOffset = math.sin(angle) * OrbitDistance
+            local targetPos = targetRoot.Position + Vector3.new(xOffset, OrbitHeight, zOffset)
+            myRoot.CFrame = CFrame.new(targetPos, targetRoot.Position)
+        end
+    end
+    
+    -- Update Crosshair
+    if CrosshairEnabled then
+        CrosshairGui.Enabled = true
+        TopLine.BackgroundColor3 = CrosshairColor
+        BottomLine.BackgroundColor3 = CrosshairColor
+        LeftLine.BackgroundColor3 = CrosshairColor
+        RightLine.BackgroundColor3 = CrosshairColor
+        CenterDot.BackgroundColor3 = CrosshairColor
+        -- Apply size and thickness
+        local size = CrosshairSize
+        local thickness = CrosshairThickness
+        local gap = CrosshairGap
+        TopLine.Size = UDim2.new(0, thickness, 0, size/2)
+        TopLine.Position = UDim2.new(0.5, -thickness/2, 0, gap)
+        BottomLine.Size = UDim2.new(0, thickness, 0, size/2)
+        BottomLine.Position = UDim2.new(0.5, -thickness/2, 1, -(gap + size/2))
+        LeftLine.Size = UDim2.new(0, size/2, 0, thickness)
+        LeftLine.Position = UDim2.new(0, gap, 0.5, -thickness/2)
+        RightLine.Size = UDim2.new(0, size/2, 0, thickness)
+        RightLine.Position = UDim2.new(1, -(gap + size/2), 0.5, -thickness/2)
+        CenterDot.Visible = CrosshairDot
+    else
+        CrosshairGui.Enabled = false
+    end
+end)
+
+-- ==================== INPUT ====================
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+
+    if input.KeyCode == CamlockKey then
+        if CamlockEnabled then
+            CamlockEnabled = false
+            CamlockTarget = nil
+            if TargetHighlight then TargetHighlight:Destroy() TargetHighlight = nil end
+            if TargetBillboard then TargetBillboard:Destroy() TargetBillboard = nil end
+            if TracerBeam then TracerBeam.Enabled = false end
+        else
+            local target = GetClosest()
+            if target then
+                CamlockTarget = target
+                CamlockEnabled = true
+                CreateTargetVisuals(target)
+            end
+        end
+    end
+
+    if input.KeyCode == TeleportKey then TeleportToCamlock() end
+    if input.KeyCode == Enum.KeyCode.L then ToggleLagSwitch() end
+    if input.KeyCode == Enum.KeyCode.V then ToggleVoid() end
+
+    if input.KeyCode == Enum.KeyCode.Z then
+        getgenv().godmodeEnabled = not getgenv().godmodeEnabled
+        if getgenv().godmodeEnabled then
+            getgenv().gm_start()
+        else
+            getgenv().gm_stop()
+        end
+        Library:Notification(getgenv().godmodeEnabled and "God Mode ENABLED" or "God Mode DISABLED", "Press Z to toggle", 2)
+    end
+
+    if input.KeyCode == Enum.KeyCode.G then
+        AutoKnifeHotkeyEnabled = not AutoKnifeHotkeyEnabled
+        Library:Notification(AutoKnifeHotkeyEnabled and "Auto Knife ENABLED" or "Auto Knife DISABLED", "Press G to toggle", 2)
+    end
+end)
+
+-- ==================== WATERMARK ====================
+local FpsText = Watermark:Add("FPS: ")
+local DateTimeText = Watermark:Add("")
+
+local FPS = 0
+local FrameCount = 0
+local Elapsed = 0
+
+Library:Connect(RunService.RenderStepped, function(DeltaT)
+    FrameCount += 1
+    Elapsed += DeltaT
+
+    if Elapsed >= 1 then
+        FPS = math.floor(FrameCount / Elapsed)
+        FpsText:SetText("FPS: " .. FPS)
+        FrameCount = 0
+        Elapsed = 0
+    end
+
+    DateTimeText:SetText(os.date("%H:%M:%S %d/%m/%Y"))
+end)
+
+-- ==================== INIT ====================
+Library:Notification("RAPER - Loaded!", "All systems ready", 4)
+Library:Notification("Void (V) | God Mode (Z) | Lagswitch (L)", "Keybinds active", 3)
+
+Window:Init()
